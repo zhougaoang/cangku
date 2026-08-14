@@ -20,7 +20,7 @@ export default function AppShell({
 }: AppShellProps) {
   return (
     <div className="flex h-screen flex-col bg-surface">
-      <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b border-zinc-200/70 bg-white/80 px-5 backdrop-blur-md">
+      <header className="relative z-10 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b border-zinc-200/70 bg-white/80 px-5 backdrop-blur-md">
         <div className="flex min-w-0 items-center">{topbarLeft}</div>
         {search && <div className="w-[30rem] max-w-[45vw]">{search}</div>}
         <div className="flex min-w-0 items-center justify-end">{topbarRight}</div>
