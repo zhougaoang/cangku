@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { Rack } from '../../types';
@@ -30,6 +30,7 @@ export default function RackNode({
   onUpdate,
 }: RackNodeProps) {
   const { x, y, width, height, name } = rack;
+  const [hovered, setHovered] = useState(false);
 
   const clamp = (v: number) => Math.max(MIN_SIZE, Math.round(v));
 
@@ -52,6 +53,11 @@ export default function RackNode({
     onUpdate({ x: newX, y: newY, width: newW, height: newH });
   };
 
+  // 名称胶囊：顶部居中，白底圆角，宽度按文字估算并适配货架宽度
+  const pillW = Math.min(Math.max(name.length * 13 + 18, 44), Math.max(width - 8, 24));
+  const pillH = 24;
+  const isActive = selected || focused;
+
   return (
     <Group
       x={x}
@@ -72,14 +78,45 @@ export default function RackNode({
       <Rect
         width={width}
         height={height}
-        fill={selected ? '#f4f4f5' : '#ffffff'}
-        stroke={focused ? '#2563eb' : selected ? '#18181b' : '#a1a1aa'}
+        cornerRadius={8}
+        fillLinearGradientStartPoint={{ x: 0, y: 0 }}
+        fillLinearGradientEndPoint={{ x: 0, y: height }}
+        fillLinearGradientColorStops={
+          isActive ? [0, '#eef6ff', 1, '#e6f1fd'] : [0, '#ffffff', 1, '#f7f7f9']
+        }
+        stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#a1a1aa' : '#e4e4e7'}
         strokeWidth={focused ? 3 : selected ? 2.5 : 1.5}
-        cornerRadius={4}
-        shadowColor={focused ? '#2563eb' : undefined}
-        shadowBlur={focused ? 14 : 0}
+        shadowColor={
+          isActive ? 'rgba(0,113,227,0.32)' : hovered ? 'rgba(0,0,0,0.14)' : 'rgba(0,0,0,0.10)'
+        }
+        shadowBlur={isActive ? 16 : hovered ? 18 : 12}
+        shadowOffsetY={isActive ? 4 : 3}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
       />
-      <Text x={4} y={-24} text={name} fontSize={14} fontStyle="bold" fill="#18181b" />
+      {/* 名称胶囊标签 */}
+      <Rect
+        x={(width - pillW) / 2}
+        y={8}
+        width={pillW}
+        height={pillH}
+        cornerRadius={pillH / 2}
+        fill="rgba(255,255,255,0.92)"
+        stroke={isActive ? 'rgba(0,113,227,0.3)' : '#e9e9ec'}
+        strokeWidth={1}
+      />
+      <Text
+        x={(width - pillW) / 2}
+        y={8}
+        width={pillW}
+        height={pillH}
+        align="center"
+        verticalAlign="middle"
+        text={name}
+        fontSize={12}
+        fontStyle="bold"
+        fill={isActive ? '#0a5bd3' : '#3f3f46'}
+      />
 
       {selected && !locked && (
         <>
