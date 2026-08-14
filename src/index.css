@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  /* Apple 风字体栈：macOS SF Pro / iOS PingFang / Windows 雅黑兜底 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+  /* Apple 品牌蓝 */
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-soft: #e8f1fd;
+  /* Apple 灰背景 */
+  --color-surface: #f5f5f7;
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-[15px] text-zinc-900 antialiased;
+  }
+}

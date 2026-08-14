@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Reasonix 会话元数据（不随项目上传）
+.reasonix/
+reasonix.toml

@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { Group, Rect, Text } from 'react-konva';
+import type Konva from 'konva';
+import type { Rack } from '../../types';
+
+const MIN_SIZE = 40;
+type Dir = 'l' | 'r' | 't' | 'b';
+
+interface RackNodeProps {
+  rack: Rack;
+  locked: boolean;
+  selected: boolean;
+  focused?: boolean;
+  onSelect: () => void;
+  onOpen: () => void;
+  onUpdate: (patch: Partial<Pick<Rack, 'x' | 'y' | 'width' | 'height'>>) => void;
+}
+
+/**
+ * 仓库俯视图中的货架：只表达空间外形（位置/尺寸/名称），
+ * 不渲染库位与商品内容——库位/商品在货架主视图（双击进入）中查看与编辑。
+ */
+export default function RackNode({
+  rack,
+  locked,
+  selected,
+  focused = false,
+  onSelect,
+  onOpen,
+  onUpdate,
+}: RackNodeProps) {
+  const { x, y, width, height, name } = rack;
+
+  const clamp = (v: number) => Math.max(MIN_SIZE, Math.round(v));
+
+  const handleResize = (dir: Dir, dx: number, dy: number) => {
+    let newX = x;
+    let newY = y;
+    let newW = width;
+    let newH = height;
+    if (dir === 'l') {
+      newW = clamp(width - dx);
+      newX = x + (width - newW);
+    } else if (dir === 'r') {
+      newW = clamp(width + dx);
+    } else if (dir === 't') {
+      newH = clamp(height - dy);
+      newY = y + (height - newH);
+    } else if (dir === 'b') {
+      newH = clamp(height + dy);
+    }
+    onUpdate({ x: newX, y: newY, width: newW, height: newH });
+  };
+
+  return (
+    <Group
+      x={x}
+      y={y}
+      draggable={!locked}
+      onDragEnd={(e) => onUpdate({ x: Math.round(e.target.x()), y: Math.round(e.target.y()) })}
+      onClick={() => onSelect()}
+      onTap={() => onSelect()}
+      onDblClick={(e) => {
+        e.cancelBubble = true;
+        onOpen();
+      }}
+      onDblTap={(e) => {
+        e.cancelBubble = true;
+        onOpen();
+      }}
+    >
+      <Rect
+        width={width}
+        height={height}
+        fill={selected ? '#f4f4f5' : '#ffffff'}
+        stroke={focused ? '#2563eb' : selected ? '#18181b' : '#a1a1aa'}
+        strokeWidth={focused ? 3 : selected ? 2.5 : 1.5}
+        cornerRadius={4}
+        shadowColor={focused ? '#2563eb' : undefined}
+        shadowBlur={focused ? 14 : 0}
+      />
+      <Text x={4} y={-24} text={name} fontSize={14} fontStyle="bold" fill="#18181b" />
+
+      {selected && !locked && (
+        <>
+          <ResizeHandle dir="l" width={width} height={height} onResize={handleResize} />
+          <ResizeHandle dir="r" width={width} height={height} onResize={handleResize} />
+          <ResizeHandle dir="t" width={width} height={height} onResize={handleResize} />
+          <ResizeHandle dir="b" width={width} height={height} onResize={handleResize} />
+        </>
+      )}
+    </Group>
+  );
+}
+
+interface HandleProps {
+  dir: Dir;
+  width: number;
+  height: number;
+  onResize: (dir: Dir, dx: number, dy: number) => void;
+}
+
+function ResizeHandle({ dir, width, height, onResize }: HandleProps) {
+  const rectRef = useRef<Konva.Rect>(null);
+  const draggingRef = useRef(false);
+  const startRef = useRef({ x: 0, y: 0 });
+
+  const pos = useMemo(() => {
+    switch (dir) {
+      case 'l':
+        return { x: 0, y: height / 2 };
+      case 'r':
+        return { x: width, y: height / 2 };
+      case 't':
+        return { x: width / 2, y: 0 };
+      case 'b':
+        return { x: width / 2, y: height };
+    }
+  }, [dir, width, height]);
+
+  // 位置命令式同步：拖动中由 Konva 控制（跳过），其余时间吸附到锚点，
+  // 避免 position prop 在拖动态覆盖 Konva 的拖动值
+  useEffect(() => {
+    if (draggingRef.current) return;
+    rectRef.current?.position(pos);
+  }, [pos]);
+
+  const syncToAnchor = () => rectRef.current?.position(pos);
+
+  return (
+    <Rect
+      ref={rectRef}
+      width={10}
+      height={10}
+      offsetX={5}
+      offsetY={5}
+      fill="#18181b"
+      cornerRadius={2}
+      draggable
+      onDragStart={(e) => {
+        draggingRef.current = true;
+        startRef.current = { x: e.target.x(), y: e.target.y() };
+      }}
+      onDragMove={(e) => {
+        onResize(dir, e.target.x() - startRef.current.x, e.target.y() - startRef.current.y);
+      }}
+      onDragEnd={() => {
+        draggingRef.current = false;
+        syncToAnchor();
+      }}
+    />
+  );
+}
