@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Group, Rect, Text } from 'react-konva';
+import { Group, Line, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { Rack } from '../../types';
 
@@ -57,6 +57,17 @@ export default function RackNode({
   const pillW = Math.min(Math.max(name.length * 13 + 18, 44), Math.max(width - 8, 24));
   const pillH = 24;
   const isActive = selected || focused;
+
+  // 装饰性快递包裹：跟随货架尺寸自动排布（纯美化，不反映真实商品数据）
+  const parcelW = Math.min(24, Math.max(12, width / 10));
+  const parcelH = parcelW * 0.78;
+  const parcelCount =
+    width > 60 && height > 50
+      ? Math.min(6, Math.max(1, Math.floor((width - 16) / (parcelW + 10))))
+      : 0;
+  const parcelTotal = parcelCount * parcelW + (parcelCount - 1) * 10;
+  const parcelStartX = (width - parcelTotal) / 2;
+  const parcelY = Math.max(36, (height - parcelH) / 2 + 8);
 
   return (
     <Group
@@ -117,6 +128,26 @@ export default function RackNode({
         fontStyle="bold"
         fill={isActive ? '#0a5bd3' : '#3f3f46'}
       />
+
+      {/* 装饰性快递包裹图案 */}
+      {parcelCount > 0 &&
+        Array.from({ length: parcelCount }, (_, i) => (
+          <Group key={i} x={parcelStartX + i * (parcelW + 10)} y={parcelY}>
+            <Rect
+              width={parcelW}
+              height={parcelH}
+              fill="#fde68a"
+              stroke="#f59e0b"
+              strokeWidth={1}
+              cornerRadius={2}
+              shadowColor="rgba(0,0,0,0.12)"
+              shadowBlur={3}
+              shadowOffsetY={1.5}
+            />
+            <Line points={[0, 0, parcelW, parcelH]} stroke="#f59e0b" strokeWidth={1} opacity={0.55} />
+            <Line points={[parcelW, 0, 0, parcelH]} stroke="#f59e0b" strokeWidth={1} opacity={0.55} />
+          </Group>
+        ))}
 
       {selected && !locked && (
         <>
