@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Group, Line, Rect, Text } from 'react-konva';
+import { Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { Rack } from '../../types';
 
@@ -58,17 +58,6 @@ export default function RackNode({
   const pillH = 24;
   const isActive = selected || focused;
 
-  // 装饰性快递包裹：跟随货架尺寸自动排布（纯美化，不反映真实商品数据）
-  const parcelW = Math.min(24, Math.max(12, width / 10));
-  const parcelH = parcelW * 0.78;
-  const parcelCount =
-    width > 60 && height > 50
-      ? Math.min(6, Math.max(1, Math.floor((width - 16) / (parcelW + 10))))
-      : 0;
-  const parcelTotal = parcelCount * parcelW + (parcelCount - 1) * 10;
-  const parcelStartX = (width - parcelTotal) / 2;
-  const parcelY = Math.max(36, (height - parcelH) / 2 + 8);
-
   return (
     <Group
       x={x}
@@ -93,17 +82,29 @@ export default function RackNode({
         fillLinearGradientStartPoint={{ x: 0, y: 0 }}
         fillLinearGradientEndPoint={{ x: 0, y: height }}
         fillLinearGradientColorStops={
-          isActive ? [0, '#eef6ff', 1, '#e6f1fd'] : [0, '#ffffff', 1, '#f7f7f9']
+          // 金属白漆：顶部亮白、底部冷灰，涂白漆的金属货架质感
+          isActive
+            ? [0, '#e9f1fb', 1, '#c6d3e3']
+            : [0, '#f5f6f7', 1, '#d3d7dd']
         }
-        stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#a1a1aa' : '#e4e4e7'}
+        stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#969ca3' : '#b7bcc3'}
         strokeWidth={focused ? 3 : selected ? 2.5 : 1.5}
         shadowColor={
-          isActive ? 'rgba(0,113,227,0.32)' : hovered ? 'rgba(0,0,0,0.14)' : 'rgba(0,0,0,0.10)'
+          isActive ? 'rgba(0,113,227,0.32)' : hovered ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.12)'
         }
         shadowBlur={isActive ? 16 : hovered ? 18 : 12}
         shadowOffsetY={isActive ? 4 : 3}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
+      />
+      {/* 金属顶部高光：模拟白漆漆面的反光 */}
+      <Rect
+        x={2}
+        y={2}
+        width={Math.max(0, width - 4)}
+        height={2}
+        cornerRadius={1}
+        fill="rgba(255,255,255,0.6)"
       />
       {/* 名称胶囊标签 */}
       <Rect
@@ -128,26 +129,6 @@ export default function RackNode({
         fontStyle="bold"
         fill={isActive ? '#0a5bd3' : '#3f3f46'}
       />
-
-      {/* 装饰性快递包裹图案 */}
-      {parcelCount > 0 &&
-        Array.from({ length: parcelCount }, (_, i) => (
-          <Group key={i} x={parcelStartX + i * (parcelW + 10)} y={parcelY}>
-            <Rect
-              width={parcelW}
-              height={parcelH}
-              fill="#fde68a"
-              stroke="#f59e0b"
-              strokeWidth={1}
-              cornerRadius={2}
-              shadowColor="rgba(0,0,0,0.12)"
-              shadowBlur={3}
-              shadowOffsetY={1.5}
-            />
-            <Line points={[0, 0, parcelW, parcelH]} stroke="#f59e0b" strokeWidth={1} opacity={0.55} />
-            <Line points={[parcelW, 0, 0, parcelH]} stroke="#f59e0b" strokeWidth={1} opacity={0.55} />
-          </Group>
-        ))}
 
       {selected && !locked && (
         <>
