@@ -82,12 +82,12 @@ export default function RackNode({
         fillLinearGradientStartPoint={{ x: 0, y: 0 }}
         fillLinearGradientEndPoint={{ x: 0, y: height }}
         fillLinearGradientColorStops={
-          // 金属白漆：顶部亮白、底部冷灰，涂白漆的金属货架质感
+          // 冷轧钢亮面银：顶部高亮 → 亮银 → 中银 → 底部暗银（四段渐变）
           isActive
-            ? [0, '#e9f1fb', 1, '#c6d3e3']
-            : [0, '#f5f6f7', 1, '#d3d7dd']
+            ? [0, '#eef4fc', 0.5, '#dde8f5', 1, '#bcccdd']
+            : [0, '#fafbfc', 0.45, '#eceef1', 0.75, '#d9dde2', 1, '#c0c5cd']
         }
-        stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#969ca3' : '#b7bcc3'}
+        stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#8f959d' : '#a6acb4'}
         strokeWidth={focused ? 3 : selected ? 2.5 : 1.5}
         shadowColor={
           isActive ? 'rgba(0,113,227,0.32)' : hovered ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.12)'
@@ -97,14 +97,14 @@ export default function RackNode({
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       />
-      {/* 金属顶部高光：模拟白漆漆面的反光 */}
+      {/* 金属顶部高光：亮面银的强反光带 */}
       <Rect
         x={2}
         y={2}
         width={Math.max(0, width - 4)}
-        height={2}
-        cornerRadius={1}
-        fill="rgba(255,255,255,0.6)"
+        height={3}
+        cornerRadius={1.5}
+        fill="rgba(255,255,255,0.85)"
       />
       {/* 名称胶囊标签 */}
       <Rect
