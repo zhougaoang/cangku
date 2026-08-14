@@ -78,7 +78,7 @@ export default function RackNode({
       <Rect
         width={width}
         height={height}
-        cornerRadius={8}
+        cornerRadius={0}
         fillLinearGradientStartPoint={{ x: 0, y: 0 }}
         fillLinearGradientEndPoint={{ x: 0, y: height }}
         fillLinearGradientColorStops={
@@ -90,9 +90,9 @@ export default function RackNode({
         stroke={focused ? '#0071e3' : selected ? '#0071e3' : hovered ? '#8f959d' : '#a6acb4'}
         strokeWidth={focused ? 3 : selected ? 2.5 : 1.5}
         shadowColor={
-          isActive ? 'rgba(0,113,227,0.32)' : hovered ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.12)'
+          isActive ? 'rgba(0,113,227,0.35)' : hovered ? 'rgba(0,0,0,0.20)' : 'rgba(0,0,0,0.16)'
         }
-        shadowBlur={isActive ? 16 : hovered ? 18 : 12}
+        shadowBlur={isActive ? 3 : hovered ? 4 : 2}
         shadowOffsetY={isActive ? 4 : 3}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -103,7 +103,6 @@ export default function RackNode({
         y={2}
         width={Math.max(0, width - 4)}
         height={3}
-        cornerRadius={1.5}
         fill="rgba(255,255,255,0.85)"
       />
       {/* 名称胶囊标签 */}
