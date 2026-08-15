@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>仓库空间可视化编辑器</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AD%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      // 首屏前应用主题，避免深色模式闪烁（默认跟随系统，可被手动选择覆盖）
+      (function () {
+        try {
+          var p = localStorage.getItem('wh-theme-pref');
+          var dark = p === 'dark' ? true : p === 'light' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

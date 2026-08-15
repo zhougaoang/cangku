@@ -39,7 +39,7 @@
 |---|---|
 | 框架 | React 19 + TypeScript |
 | 构建 | Vite 6 |
-| 样式 | Tailwind CSS 4（Apple 风格 UI） |
+| 样式 | Tailwind CSS 4（现代 SaaS 风格 · 浅色/深色双主题） |
 | 画布 | React Konva（Konva 10） |
 | 状态 | Zustand + Immer（LocalStorage 持久化） |
 

@@ -86,16 +86,16 @@ export default function LocationEditor({
     >
       {!locked && (
         <div className="mb-4">
-          <span className="mb-1 block text-xs font-medium text-zinc-500">商品图片</span>
+          <span className="mb-1 block text-xs font-medium text-ink-2">商品图片</span>
           <div className="flex items-center gap-3">
             {image ? (
               <img
                 src={image}
                 alt="商品"
-                className="h-20 w-20 rounded-lg border border-zinc-200 object-cover"
+                className="h-20 w-20 rounded-lg border border-edge object-cover"
               />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-zinc-300 text-2xl text-zinc-300">
+              <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-edge bg-raised-2 text-2xl text-ink-3">
                 🖼️
               </div>
             )}
@@ -108,7 +108,7 @@ export default function LocationEditor({
                   移除图片
                 </Button>
               )}
-              <span className="text-[11px] text-zinc-400">自动压缩，最长边 ≤512px</span>
+              <span className="text-[11px] text-ink-3">自动压缩，最长边 ≤512px</span>
             </div>
             <input
               ref={fileRef}
@@ -127,25 +127,27 @@ export default function LocationEditor({
             <img
               src={image}
               alt="商品"
-              className="h-40 w-full rounded-lg border border-zinc-200 object-cover"
+              className="h-40 w-full rounded-lg border border-edge object-cover"
             />
           ) : (
-            <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-zinc-200 text-sm text-zinc-300">
+            <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-edge bg-raised-2 text-sm text-ink-3">
               暂无商品图片
             </div>
           )}
           {existing ? (
             <>
-              <div className="text-base font-medium text-zinc-800">{existing.name}</div>
+              <div className="text-base font-medium text-ink-1">{existing.name}</div>
               {existing.price != null && (
-                <div className="text-lg font-semibold text-zinc-900">¥{existing.price}</div>
+                <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">
+                  ¥{existing.price}
+                </div>
               )}
               {existing.description && (
-                <div className="text-sm text-zinc-500">{existing.description}</div>
+                <div className="text-sm text-ink-2">{existing.description}</div>
               )}
             </>
           ) : (
-            <p className="text-sm text-zinc-400">该库位未放置商品</p>
+            <p className="text-sm text-ink-3">该库位未放置商品</p>
           )}
         </div>
       ) : (

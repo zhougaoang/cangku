@@ -20,8 +20,8 @@ export default function SearchBox({ warehouse, onLocate }: SearchBoxProps) {
 
   return (
     <div className="relative w-full">
-      <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-100/70 px-4 py-1 transition-colors focus-within:border-accent focus-within:bg-white focus-within:ring-2 focus-within:ring-accent/15">
-        <span className="text-[15px] text-zinc-400">🔍</span>
+      <div className="flex items-center gap-2 rounded-full border border-edge bg-glass px-4 py-1 backdrop-blur-xl transition-colors focus-within:border-brand-400 focus-within:bg-raised focus-within:ring-2 focus-within:ring-brand-500/20">
+        <span className="text-[15px] text-ink-3">🔍</span>
         <input
           value={query}
           onChange={(e) => {
@@ -37,16 +37,16 @@ export default function SearchBox({ warehouse, onLocate }: SearchBoxProps) {
             }
           }}
           placeholder="搜索商品"
-          className="w-full bg-transparent py-2 text-[15px] text-zinc-800 outline-none placeholder:text-zinc-400"
+          className="w-full bg-transparent py-2 text-[15px] text-ink-1 outline-none placeholder:text-ink-3"
         />
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-72 overflow-auto rounded-lg border border-zinc-200 bg-white shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-72 overflow-auto rounded-xl border border-edge bg-raised shadow-2xl shadow-black/10">
           {query.trim() === '' ? (
-            <div className="px-3 py-3 text-xs text-zinc-400">输入商品名称或备注搜索</div>
+            <div className="px-3 py-3 text-xs text-ink-3">输入商品名称或备注搜索</div>
           ) : hits.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-zinc-400">未找到匹配商品</div>
+            <div className="px-3 py-3 text-xs text-ink-3">未找到匹配商品</div>
           ) : (
             hits.map((hit) => (
               <button
@@ -56,7 +56,7 @@ export default function SearchBox({ warehouse, onLocate }: SearchBoxProps) {
                   e.preventDefault();
                   handleSelect(hit.rack.id);
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-zinc-50"
+                className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-brand-50 dark:hover:bg-brand-500/10"
               >
                 {hit.product.image ? (
                   <img
@@ -65,20 +65,20 @@ export default function SearchBox({ warehouse, onLocate }: SearchBoxProps) {
                     className="h-8 w-8 shrink-0 rounded object-cover"
                   />
                 ) : (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-zinc-100 text-sm text-zinc-300">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-raised-2 text-sm text-ink-3">
                     📦
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-zinc-800">
+                  <div className="truncate text-sm font-medium text-ink-1">
                     {hit.product.name}
                   </div>
-                  <div className="truncate text-xs text-zinc-400">
+                  <div className="truncate text-xs text-ink-3">
                     {warehouse.name} / {hit.rack.name} / {hit.location.name}
                   </div>
                 </div>
                 {hit.product.price != null && (
-                  <span className="shrink-0 text-sm font-medium text-amber-600">
+                  <span className="shrink-0 text-sm font-medium text-amber-600 dark:text-amber-400">
                     ¥{hit.product.price}
                   </span>
                 )}

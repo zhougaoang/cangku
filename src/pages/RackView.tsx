@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useWarehouseStore } from '../store/warehouseStore';
 import RackEditor from '../components/editor/RackEditor';
 import LocationEditor from '../components/editor/LocationEditor';
+import ThemeToggle from '../components/layout/ThemeToggle';
+import BrandMark from '../components/common/BrandMark';
 import Modal from '../components/common/Modal';
 import Button from '../components/common/Button';
 
@@ -31,35 +33,38 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
   if (!warehouse || !rack) return null;
   const locked = warehouse.locked;
   const hasStructure = rack.levels > 0 && rack.columns > 0;
-  const targetLocation =
-    rack.locations.find((l) => l.id === locationTargetId) ?? null;
+  const targetLocation = rack.locations.find((l) => l.id === locationTargetId) ?? null;
 
   // 顶部为高层：row 从 levels 到 1 自上而下排列
   const rows = Array.from({ length: rack.levels }, (_, i) => rack.levels - i);
   const cols = Array.from({ length: rack.columns }, (_, i) => i + 1);
 
   return (
-    <div className="flex h-screen flex-col bg-zinc-50">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/70 bg-white/80 px-5 backdrop-blur-md">
+    <div className="flex h-screen flex-col bg-surface text-ink-1">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-edge bg-glass px-5 backdrop-blur-xl">
         <div className="flex items-center gap-3">
+          <BrandMark className="h-8 w-8 rounded-lg text-base" />
           <button
             type="button"
             onClick={onBack}
-            className="rounded-md px-2.5 py-1.5 text-[15px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700"
+            className="rounded-full px-2.5 py-1.5 text-[15px] text-ink-3 transition-colors hover:bg-edge-soft hover:text-ink-1"
             title="返回仓库地图"
           >
             ← 返回地图
           </button>
-          <span className="text-[15px] font-semibold text-zinc-800">{rack.name}</span>
+          <span className="text-[15px] font-semibold text-ink-1">{rack.name}</span>
           <span
             className={`rounded-full px-3 py-1 text-[13px] font-medium ${
-              locked ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'
+              locked
+                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
             }`}
           >
             {locked ? '🔒 查看模式' : '✏️ 编辑模式'}
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {!locked && (
             <Button onClick={() => setStructureOpen(true)}>编辑库位结构</Button>
           )}
@@ -82,13 +87,16 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
       <main className="flex min-h-0 flex-1 items-stretch justify-center p-6">
         {hasStructure ? (
           <div className="flex w-full max-w-4xl flex-col">
-            <div className="mb-3 flex items-center justify-between text-[13px] text-zinc-400">
+            <div className="mb-3 flex items-center justify-between text-[13px] text-ink-3">
               <span>
-                {rack.levels} 层 × {rack.columns} 列 · {rack.locations.length} 个库位
+                <span className="font-semibold text-ink-2">
+                  {rack.levels} 层 × {rack.columns} 列
+                </span>{' '}
+                · {rack.locations.length} 个库位
               </span>
               <span>双击地图中的货架可打开本视图 · 点击库位{locked ? '查看商品' : '上架商品'}</span>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-zinc-200 bg-white p-3">
+            <div className="min-h-0 flex-1 overflow-auto rounded-2xl border border-edge bg-raised p-4 shadow-sm">
               <div className="flex h-full min-h-[320px] flex-col gap-2">
                 {rows.map((row) => (
                   <div
@@ -107,15 +115,13 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
                           key={loc.id}
                           type="button"
                           onClick={() => setLocationTargetId(loc.id)}
-                          className={`flex min-h-16 flex-col items-stretch justify-between overflow-hidden rounded-lg border p-1.5 text-left transition-colors ${
+                          className={`flex min-h-16 flex-col items-stretch justify-between overflow-hidden rounded-xl border p-1.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
                             hasProduct
-                              ? 'border-amber-200 bg-amber-50 hover:border-amber-400'
-                              : 'border-zinc-200 bg-white hover:border-zinc-400'
+                              ? 'border-amber-400/50 bg-amber-500/10 hover:border-amber-400 dark:border-amber-500/30'
+                              : 'border-edge bg-raised-2 hover:border-brand-300 dark:hover:border-brand-500/40'
                           }`}
                         >
-                          <span className="text-[11px] leading-none text-zinc-400">
-                            {loc.name}
-                          </span>
+                          <span className="text-[11px] leading-none text-ink-3">{loc.name}</span>
                           {loc.product && (
                             <>
                               {loc.product.image && (
@@ -125,20 +131,18 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
                                   className="mt-1 h-12 w-full rounded object-cover"
                                 />
                               )}
-                              <span className="mt-1 truncate text-[13px] font-medium text-zinc-800">
+                              <span className="mt-1 truncate text-[13px] font-medium text-ink-1">
                                 {loc.product.name}
                               </span>
                               {loc.product.price != null && (
-                                <span className="text-[13px] font-semibold text-amber-600">
+                                <span className="text-[13px] font-semibold text-amber-600 dark:text-amber-400">
                                   ¥{loc.product.price}
                                 </span>
                               )}
                             </>
                           )}
                           {!hasProduct && (
-                            <span className="mt-1 pb-1 text-center text-lg text-zinc-200">
-                              ＋
-                            </span>
+                            <span className="mt-1 pb-1 text-center text-lg text-ink-3">＋</span>
                           )}
                         </button>
                       );
@@ -149,10 +153,10 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
             </div>
           </div>
         ) : (
-          <div className="flex w-full max-w-md flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center">
+          <div className="flex w-full max-w-md flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge bg-raised p-10 text-center shadow-sm">
             <div className="text-3xl">🗄️</div>
-            <p className="text-[15px] text-zinc-500">
-              货架 <span className="font-medium text-zinc-700">{rack.name}</span> 尚未生成库位结构
+            <p className="text-[15px] text-ink-2">
+              货架 <span className="font-semibold text-ink-1">{rack.name}</span> 尚未生成库位结构
             </p>
             {!locked && (
               <Button variant="primary" onClick={() => setStructureOpen(true)}>
@@ -202,7 +206,7 @@ export default function RackView({ warehouseId, rackId, onBack }: RackViewProps)
             </>
           }
         >
-          <p className="text-sm leading-relaxed text-zinc-600">
+          <p className="text-sm leading-relaxed text-ink-2">
             解锁后仓库将进入编辑模式，可以修改货架、库位与商品信息。确认解锁？
           </p>
         </Modal>

@@ -76,19 +76,19 @@ export default function RackEditor({ rack, onClose, onApply }: RackEditorProps) 
         />
       </div>
 
-      <div className="mt-4 rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-500">
+      <div className="mt-4 rounded-lg border border-edge bg-raised-2 px-3 py-2 text-sm text-ink-2">
         当前：{rack.levels > 0 ? `${rack.levels} 层 × ${rack.columns} 列，${rack.locations.length} 个库位` : '尚未生成'}
       </div>
 
       {removed.count > 0 && (
-        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
+        <div className="mt-3 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
           调整后将删除 {removed.count} 个库位
           {removed.withProduct > 0 && <>（其中 {removed.withProduct} 个已录入商品）</>}，
           删除后不可恢复。
         </div>
       )}
       {confirming && (
-        <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+        <div className="mt-2 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-500 dark:text-rose-400">
           确认删除这些库位及其商品数据？请再次点击「保存并生成库位」。
         </div>
       )}

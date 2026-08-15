@@ -1,20 +1,101 @@
 @import "tailwindcss";
 
+/* 深色主题：跟随 html.dark（由 theme.ts 控制，默认跟随系统） */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Apple 风字体栈：macOS SF Pro / iOS PingFang / Windows 雅黑兜底 */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     sans-serif;
-  /* Apple 品牌蓝 */
-  --color-accent: #0071e3;
-  --color-accent-hover: #0077ed;
-  --color-accent-soft: #e8f1fd;
-  /* Apple 灰背景 */
-  --color-surface: #f5f5f7;
+
+  /* 品牌色：靛紫渐变（活泼 SaaS） */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #5457e8;
+  --color-brand-700: #4f46e5;
+  --color-brand-800: #4238ca;
+  --color-brand-900: #362f9e;
+
+  /* ── 语义色（浅色默认值；深色在下方 .dark 中覆盖） ── */
+  --color-surface: #f5f4fb;          /* 应用背景：微紫灰 */
+  --color-raised: #ffffff;           /* 卡片 / 面板 */
+  --color-raised-2: #faf9ff;         /* 次级面（hover / 浅底色） */
+  --color-glass: rgba(255, 255, 255, 0.72);  /* 玻璃拟态面板 */
+  --color-edge: #e8e6f3;             /* 边框 */
+  --color-edge-soft: rgba(24, 22, 48, 0.055); /* 弱 hover 底色 */
+  --color-ink-1: #1b1933;            /* 主文字 */
+  --color-ink-2: #5e5b78;            /* 次文字 */
+  --color-ink-3: #9794b0;            /* 弱文字 */
+  --color-canvas-bg: #f1f0f9;        /* 画布背景 */
+  --color-canvas-grid: rgba(99, 91, 255, 0.10);   /* 点阵网格 */
+  --color-canvas-boundary: rgba(99, 91, 255, 0.25); /* 仓库边界 */
+  --color-canvas-fill: #ffffff;      /* 仓库内部底 */
+}
+
+.dark {
+  --color-surface: #0b0d15;
+  --color-raised: #141726;
+  --color-raised-2: #1a1e31;
+  --color-glass: rgba(20, 23, 38, 0.75);
+  --color-edge: #272d45;
+  --color-edge-soft: rgba(255, 255, 255, 0.07);
+  --color-ink-1: #edeff8;
+  --color-ink-2: #a4abc7;
+  --color-ink-3: #68708f;
+  --color-canvas-bg: #0e111c;
+  --color-canvas-grid: rgba(148, 156, 220, 0.11);
+  --color-canvas-boundary: rgba(148, 156, 220, 0.34);
+  --color-canvas-fill: #151929;
+}
+
+/* 品牌渐变文字 */
+@utility text-gradient {
+  background-image: linear-gradient(120deg, #6366f1 0%, #a855f7 60%, #d946ef 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-surface font-sans text-[15px] text-zinc-900 antialiased;
+    @apply bg-surface font-sans text-[15px] text-ink-1 antialiased;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-ink-3) 35%, transparent);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-ink-3) 55%, transparent);
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 }

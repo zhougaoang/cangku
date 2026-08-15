@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import AppShell from '../components/layout/AppShell';
 import Toolbar from '../components/layout/Toolbar';
 import PropertyPanel from '../components/layout/PropertyPanel';
+import ThemeToggle from '../components/layout/ThemeToggle';
+import BrandMark from '../components/common/BrandMark';
 import WarehouseCanvas from '../components/warehouse/WarehouseCanvas';
 import RackView from './RackView';
 import RackEditor from '../components/editor/RackEditor';
@@ -88,18 +90,21 @@ export default function EditorPage() {
       <AppShell
         topbarLeft={
           <div className="flex items-center gap-3">
+            <BrandMark className="h-9 w-9 rounded-xl text-lg" />
             <button
               type="button"
               onClick={() => setActiveWarehouse(null)}
-              className="rounded-md px-2.5 py-1.5 text-[15px] text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+              className="rounded-full px-2.5 py-1.5 text-[15px] text-ink-3 transition-colors hover:bg-edge-soft hover:text-ink-1"
               title="返回仓库列表"
             >
               ←
             </button>
-            <span className="text-[15px] font-semibold text-zinc-800">{warehouse.name}</span>
+            <span className="text-[15px] font-semibold text-ink-1">{warehouse.name}</span>
             <span
               className={`rounded-full px-3 py-1 text-[13px] font-medium ${
-                locked ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'
+                locked
+                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
               }`}
             >
               {locked ? '🔒 查看模式' : '✏️ 编辑模式'}
@@ -107,7 +112,8 @@ export default function EditorPage() {
           </div>
         }
         topbarRight={
-          <div>
+          <>
+            <ThemeToggle />
             {locked ? (
               <Button onClick={() => setConfirmUnlock(true)}>🔓 解锁编辑</Button>
             ) : (
@@ -115,7 +121,7 @@ export default function EditorPage() {
                 🔒 锁定仓库
               </Button>
             )}
-          </div>
+          </>
         }
         search={<SearchBox warehouse={warehouse} onLocate={handleLocate} />}
         toolbar={<Toolbar locked={locked} onAddRack={handleAddRack} />}
@@ -132,22 +138,23 @@ export default function EditorPage() {
             onRackOpen={setRackViewId}
           />
         }
-      sidebar={
-        selectedRack ? (
-          <PropertyPanel
-            rack={selectedRack}
-            locked={locked}
-            onPatch={(patch) => updateRack(warehouse.id, selectedRack.id, patch)}
-            onEditStructure={() => setStructureRackId(selectedRack.id)}
-            onDelete={handleDeleteRack}
-          />
-        ) : (
-          <div className="px-1 text-[15px] text-zinc-400">
-            {locked ? '点击货架查看详情' : '点击货架编辑属性 · 双击货架进入货架视图'}
-          </div>
-        )
-      }
-    />
+        sidebar={
+          selectedRack ? (
+            <PropertyPanel
+              rack={selectedRack}
+              locked={locked}
+              onPatch={(patch) => updateRack(warehouse.id, selectedRack.id, patch)}
+              onEditStructure={() => setStructureRackId(selectedRack.id)}
+              onDelete={handleDeleteRack}
+            />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-edge bg-raised-2 px-4 py-10 text-center text-[15px] text-ink-3">
+              <span className="text-2xl">🗄️</span>
+              <p>{locked ? '点击货架查看详情' : '点击货架编辑属性 · 双击货架进入货架视图'}</p>
+            </div>
+          )
+        }
+      />
       {structureRack && (
         <RackEditor
           rack={structureRack}
@@ -174,7 +181,7 @@ export default function EditorPage() {
             </>
           }
         >
-          <p className="text-sm leading-relaxed text-zinc-600">
+          <p className="text-sm leading-relaxed text-ink-2">
             解锁后仓库将进入编辑模式，可以修改货架、库位与商品信息。确认解锁？
           </p>
         </Modal>
